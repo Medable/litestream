@@ -117,7 +117,7 @@ func fetchPageIndexData(ctx context.Context, client ReplicaClient, info *ltx.Fil
 	// Fetch the end of the file to get the page index.
 	offset := max(info.Size-DefaultEstimatedPageIndexSize, 0)
 
-	f, err := client.OpenLTXFile(ctx, info.Level, info.MinTXID, info.MaxTXID, offset, 0)
+	f, err := client.OpenLTXFile(ctx, info.Level, info.MinTXID, info.MaxTXID, offset, info.Size-offset)
 	if err != nil {
 		return nil, fmt.Errorf("open ltx file: %w", err)
 	}
@@ -151,7 +151,7 @@ func fetchPageIndexData(ctx context.Context, client ReplicaClient, info *ltx.Fil
 
 	// Otherwise read the file from the start of the page index.
 	pageIndexOffset := maxIndexSize - indexSize
-	f, err = client.OpenLTXFile(ctx, info.Level, info.MinTXID, info.MaxTXID, pageIndexOffset, 0)
+	f, err = client.OpenLTXFile(ctx, info.Level, info.MinTXID, info.MaxTXID, pageIndexOffset, info.Size-pageIndexOffset)
 	if err != nil {
 		return nil, fmt.Errorf("open ltx file: %w", err)
 	}
