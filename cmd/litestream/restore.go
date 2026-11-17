@@ -46,6 +46,8 @@ func (c *RestoreCommand) Run(ctx context.Context, args []string) (err error) {
 	fs.BoolVar(&opt.Follow, "f", false, "follow mode")
 	fs.DurationVar(&opt.FollowInterval, "follow-interval", opt.FollowInterval, "polling interval for follow mode")
 	fs.DurationVar(&opt.FollowLockTimeout, "follow-lock-timeout", opt.FollowLockTimeout, "maximum wait for database locks in follow mode")
+
+	fs.BoolVar(&opt.FollowPages, "follow-pages", false, "record the pages each applied file wrote in follow mode")
 	integrityCheck := fs.String("integrity-check", "none", "post-restore integrity check: none, quick, or full")
 	fs.Usage = c.Usage
 	if err := fs.Parse(args); err != nil {
@@ -647,6 +649,12 @@ Arguments:
 	-exec CMD
 	    Executes a subcommand after initial restore completes.
 	    This flag implies -f and litestream exits when the child exits.
+
+	-follow-pages
+	    In follow mode, append the pages each applied LTX file wrote to
+	    the <output>-pages sidecar, so a consumer can copy only the
+	    changed pages. Each record is written while the database file
+	    is locked for the apply. Requires -f.
 
 	-parallelism NUM
 	    Deprecated. Accepted for compatibility but has no effect in 0.5.x.

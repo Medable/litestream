@@ -4497,6 +4497,10 @@ type RestoreOptions struct {
 	// If zero or negative, defaults to DefaultFollowLockTimeout.
 	FollowLockTimeout time.Duration
 
+	// FollowPages makes follow mode record, in the <output>-pages sidecar,
+	// the pages each applied LTX file wrote. Requires Follow.
+	FollowPages bool
+
 	// IntegrityCheck specifies the level of integrity checking after restore.
 	// Zero value (IntegrityCheckNone) skips the check for backward compatibility.
 	IntegrityCheck IntegrityCheckMode
