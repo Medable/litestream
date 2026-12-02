@@ -1180,6 +1180,10 @@ func (r *Replica) applyLTXFile(ctx context.Context, f *os.File, info *ltx.FileIn
 		if _, err := f.WriteAt(counter[:], 92); err != nil {
 			return fmt.Errorf("write version-valid-for: %w", err)
 		}
+		// The header rewrite changes page 1 whether or not the file holds it.
+		if r.followPagesPath != "" {
+			pgnos = append(pgnos, 1)
+		}
 
 		if err := f.Sync(); err != nil {
 			return fmt.Errorf("sync before truncate: %w", err)

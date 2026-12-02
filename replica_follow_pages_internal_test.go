@@ -79,7 +79,7 @@ func TestApplyLTXFile_FollowPages(t *testing.T) {
 
 		want := []string{
 			"0000000000000014 0000000000000015 0 partial",
-			"0000000000000014 0000000000000015 12 ok 2,4-6,9",
+			"0000000000000014 0000000000000015 12 ok 1-2,4-6,9",
 		}
 		if got := mustReadPagesFile(t, r.followPagesPath); fmt.Sprint(got) != fmt.Sprint(want) {
 			t.Fatalf("pages file=%q, want %q", got, want)
@@ -111,7 +111,7 @@ func TestApplyLTXFile_FollowPages(t *testing.T) {
 
 		want := []string{
 			"0000000000000015 0000000000000015 0 partial",
-			"0000000000000015 0000000000000015 3 ok 3",
+			"0000000000000015 0000000000000015 3 ok 1,3",
 		}
 		if got := mustReadPagesFile(t, r.followPagesPath); fmt.Sprint(got) != fmt.Sprint(want) {
 			t.Fatalf("pages file=%q, want %q", got, want)
