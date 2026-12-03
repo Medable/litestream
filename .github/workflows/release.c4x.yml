@@ -1,0 +1,43 @@
+name: Release (c4x)
+
+on:
+  push:
+    tags:
+      - 'v*-c4x.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir dist
+          for target in darwin/amd64/x64 darwin/arm64/arm64 linux/amd64/x64 linux/arm64/arm64; do
+            IFS=/ read -r os arch name <<<"$target"
+            GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.Version=$TAG" \
+              -o "dist/litestream-$TAG-$os-$name" ./cmd/litestream
+          done
+          cd dist
+          sha256sum litestream-* > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --verify-tag --title "$TAG" --notes-from-tag
